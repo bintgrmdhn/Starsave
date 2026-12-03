@@ -1047,7 +1047,7 @@ Object.assign(EN,{
 "Reset password belum tersedia di prototipe ini (perlu server email).":"Password reset isn\u2019t available in this prototype (needs an email server).",
 "Login Google belum aktif di prototipe ini. Perlu OAuth Client ID dari Google dan server untuk memverifikasi.":"Google login isn\u2019t active in this prototype. It needs a Google OAuth Client ID and a server to verify.",
 "Akun demo terisi. Tekan Masuk.":"Demo account filled in. Tap Log in.",
-"Ubah nama":"Edit name","Tema":"Theme","Terang":"Light","Gelap":"Dark","Otomatis":"Auto","Preferensi":"Preferences","Bahasa":"Language","Sembunyikan saldo":"Hide balance","Getaran":"Haptics","Keamanan":"Security","Ubah password":"Change password",
+"Ubah nama":"Edit name","Tema":"Theme","Terang":"Light","Gelap":"Dark","Otomatis":"Auto","Preferensi":"Preferences","Fitur lainnya":"More features","Bahasa":"Language","Sembunyikan saldo":"Hide balance","Getaran":"Haptics","Keamanan":"Security","Ubah password":"Change password",
 "Data":"Data","Ekspor data":"Export data","Impor cadangan (.json)":"Import backup (.json)","Hapus semua data":"Delete all data","Akun":"Account","Hapus akun":"Delete account",
 "Starsave versi 0.1 (prototipe)":"Starsave version 0.1 (prototype)","Ubah Nama":"Edit Name","Ubah Password":"Change Password","Saat ini":"Current","Ulangi":"Repeat","Min. 6 karakter":"Min. 6 characters",
 "Nama diperbarui.":"Name updated.","Password diperbarui.":"Password updated.","Password baru minimal 6 karakter.":"New password must be at least 6 characters.","Konfirmasi password tidak sama.":"Password confirmation doesn\u2019t match.",

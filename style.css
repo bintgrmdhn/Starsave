@@ -433,3 +433,5 @@ dialog.stc{height:min(88dvh,740px)}dialog.stc[open]{display:flex;flex-direction:
 .sact{margin-top:8px;border-top:.5px solid var(--sep);padding-top:8px;font-size:13px}.sact>div{padding:3px 0}
 .sbt{display:flex;gap:8px;margin-top:8px}.sbt button{padding:8px 14px;border-radius:12px;font-weight:600;font-size:13px}.sbt .go{background:var(--blue);color:#fff}.sbt .no{background:var(--fill)}
 html[data-theme="dark"] :is(#app,dialog) :is(.bub.u,#sts,.sbt .go){background:#4b5fe3}
+
+@media(min-width:1024px){.mnu{display:none}}
