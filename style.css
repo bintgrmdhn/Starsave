@@ -475,3 +475,14 @@ button{transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s,backgroun
 }
 html.themeX,html.themeX *,html.themeX *::before,html.themeX *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease!important}
 @media (prefers-reduced-motion:reduce){.bnav .bfab::after{display:none}.tab.on,.tab.on>*{animation:none!important}}
+
+/* ===== profile photo ===== */
+.pf .pav{border:0;padding:0;cursor:pointer;position:relative;background-size:cover;background-position:center;background-repeat:no-repeat;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;overflow:visible}
+.pf .pav::after{content:"";position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-2.5h6L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/16px no-repeat;border:2px solid var(--card)}
+.pf .pav:hover{transform:scale(1.05)}.pf .pav:active{transform:scale(.95)}
+.pav.has-img,.sav.has-img{color:transparent;font-size:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.pfa{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pfa .gbtn[hidden]{display:none}
+.pfa .dng{color:#ff453a}
+.pav.swap{animation:avPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes avPop{0%{transform:scale(.6);opacity:.3}100%{transform:none;opacity:1}}

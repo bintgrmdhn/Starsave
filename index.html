@@ -184,7 +184,7 @@
   <section class="tab" id="t-sum"><div id="cats"></div></section>
   <section class="tab" id="t-tx"><div class="card" id="list"></div></section>
   <section class="tab" id="t-me">
-    <div class="card pf"><div class="pav" id="pav">S</div><b id="pname"></b><small id="pmail"></small><button class="gbtn" id="ename">Ubah nama</button></div>
+    <div class="card pf"><button class="pav" id="pav" aria-label="Ubah foto profil">S</button><b id="pname"></b><small id="pmail"></small><div class="pfa"><button class="gbtn" id="ename">Ubah nama</button><button class="gbtn" id="eph">Ubah foto</button><button class="gbtn dng" id="rph" hidden>Hapus foto</button></div><input type="file" id="phf" accept="image/*" hidden></div>
     <div class="mnu"><h2>Fitur lainnya</h2>
     <div class="card st">
       <button class="sr" data-tab="goals"><span>Goals</span><span class="chev">›</span></button>
@@ -257,5 +257,6 @@
 <script>window.STARSAVE_STANDALONE=true;</script>
 <script src="app.js"></script>
 <script src="motion.js"></script>
+<script src="avatar.js"></script>
 </body>
 </html>
