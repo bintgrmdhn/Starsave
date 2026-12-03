@@ -435,3 +435,43 @@ dialog.stc{height:min(88dvh,740px)}dialog.stc[open]{display:flex;flex-direction:
 html[data-theme="dark"] :is(#app,dialog) :is(.bub.u,#sts,.sbt .go){background:#4b5fe3}
 
 @media(min-width:1024px){.mnu{display:none}}
+
+/* ===== motion layer ===== */
+@keyframes scrIn{from{opacity:0}to{opacity:1}}
+@keyframes tabIn{from{opacity:0;transform:translateX(calc(var(--tdir,0)*28px)) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes kidIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes navPop{0%{transform:scale(.7) translateY(4px)}55%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
+@keyframes fabRing{0%{transform:scale(1);opacity:.45}70%,100%{transform:scale(1.55);opacity:0}}
+@keyframes freshRow{0%{background:rgba(43,63,184,.16);transform:translateX(18px);opacity:0}35%{transform:none;opacity:1}100%{background:rgba(43,63,184,0)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
+
+#landing:not([hidden]),#auth:not([hidden]),#app:not([hidden]){animation:scrIn .55s cubic-bezier(.32,.72,0,1) both}
+
+.tab.on{animation:tabIn .46s cubic-bezier(.32,.72,0,1) both}
+.tab.on>*:not(.enter){animation:kidIn .55s cubic-bezier(.32,.72,0,1) both}
+.tab.on>*:nth-child(1){animation-delay:.04s}.tab.on>*:nth-child(2){animation-delay:.09s}
+.tab.on>*:nth-child(3){animation-delay:.14s}.tab.on>*:nth-child(4){animation-delay:.19s}
+.tab.on>*:nth-child(5){animation-delay:.24s}.tab.on>*:nth-child(6){animation-delay:.29s}
+.tab.on>*:nth-child(n+7){animation-delay:.33s}
+
+.bnav button.on .ic{animation:navPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.bnav .bfab{position:relative}
+.bnav .bfab::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--blue);pointer-events:none;animation:fabRing 3.2s ease-out 1.2s infinite}
+.bnav .bfab .ic{transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.bnav .bfab:active .ic{transform:rotate(90deg) scale(.9)}
+.snv .ic{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.snv.on .ic{transform:scale(1.12)}
+
+.item.fresh{animation:freshRow 1.4s cubic-bezier(.32,.72,0,1) both}
+.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1)}
+
+button{transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s,background-color .25s,box-shadow .25s}
+@media (hover:hover){
+  .sr:hover{background:var(--fill)}
+  .snv:hover .ic{transform:translateX(2px) scale(1.08)}
+  .chip:hover{transform:translateY(-2px)}
+  .bnav button:not(.on):hover{transform:translateY(-2px)}
+  .bnav .bfab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 28px rgba(43,63,184,.45)}
+}
+html.themeX,html.themeX *,html.themeX *::before,html.themeX *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease!important}
+@media (prefers-reduced-motion:reduce){.bnav .bfab::after{display:none}.tab.on,.tab.on>*{animation:none!important}}
