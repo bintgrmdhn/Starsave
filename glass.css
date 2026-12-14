@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Cloud Glass theme
+   Frosted panels over a slowly drifting pastel aurora. Loaded after style.css,
+   only touches #app, #auth and dialogs (the landing page keeps its own look).
+   Both themes: light = pastel sky, dark = midnight aurora.
+   ========================================================================== */
+
+/* ---- tokens ---- */
+html,html[data-theme="light"]{
+  --g-base:#dce9fb;--g-a:#52acff;--g-b:#ffb88a;--g-c:#f2a9e4;--g-d:#c4e2ff;
+  --glass:rgba(255,255,255,.5);--glass-hi:rgba(255,255,255,.74);--glass-lo:rgba(255,255,255,.32);
+  --glass-bd:rgba(255,255,255,.85);--glass-sh:0 10px 34px rgba(58,92,165,.16);
+  --sheet:rgba(244,249,255,.82);--ink:#10204a;--ink2:#5a6b8f;--sepc:rgba(40,70,130,.14);
+  --acc:#0a72ff;--acc-g:linear-gradient(135deg,#58b2ff,#0a66ff);--acc-sh:rgba(10,102,255,.34);
+  --acc-soft:rgba(10,114,255,.13);--trk:rgba(255,255,255,.7);--knob:#fff;--hl:rgba(255,255,255,.6)
+}
+html[data-theme="dark"]{
+  --g-base:#060a1c;--g-a:#1d5ae8;--g-b:#7b2ff0;--g-c:#c9367f;--g-d:#0a86cf;
+  --glass:rgba(22,30,64,.5);--glass-hi:rgba(34,44,88,.66);--glass-lo:rgba(255,255,255,.06);
+  --glass-bd:rgba(255,255,255,.13);--glass-sh:0 12px 40px rgba(0,0,0,.42);
+  --sheet:rgba(14,20,46,.86);--ink:#eef2ff;--ink2:#a7b2d6;--sepc:rgba(255,255,255,.1);
+  --acc:#6aa8ff;--acc-g:linear-gradient(135deg,#5ea8ff,#4b5fe3);--acc-sh:rgba(80,120,255,.42);
+  --acc-soft:rgba(106,168,255,.18);--trk:rgba(255,255,255,.12);--knob:#e9eeff;--hl:rgba(255,255,255,.14)
+}
+html[data-theme] :is(#app,#auth,dialog,#toast){
+  --bg:var(--g-base);--text:var(--ink);--sec:var(--ink2);--sep:var(--sepc);--blue:var(--acc);
+  --fill:var(--glass-lo);--card:var(--glass);color:var(--ink)
+}
+
+/* ---- aurora background (app + auth only) ---- */
+html[data-theme] body:has(#app:not([hidden])),html[data-theme] body:has(#auth:not([hidden])){background:var(--g-base)}
+body:has(#app:not([hidden]))::after,body:has(#auth:not([hidden]))::after{
+  content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;will-change:transform;
+  background:
+    radial-gradient(38% 34% at 14% 86%,var(--g-a),transparent 70%),
+    radial-gradient(34% 30% at 88% 10%,var(--g-b),transparent 70%),
+    radial-gradient(32% 30% at 76% 74%,var(--g-c),transparent 70%),
+    radial-gradient(40% 36% at 28% 22%,var(--g-d),transparent 70%);
+  animation:aurora 30s ease-in-out infinite alternate
+}
+@keyframes aurora{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(3%,-2%,0) scale(1.08) rotate(2deg)}
+  100%{transform:translate3d(-3%,3%,0) scale(1.04) rotate(-2deg)}
+}
+html[data-theme] body:has(#app:not([hidden]))::before,html[data-theme] body:has(#auth:not([hidden]))::before{background:var(--glass-hi)}
+
+/* ---- glass panels ---- */
+html[data-theme] :is(#app,#auth,dialog) :is(.card,.gc,.ann,.acard2,.rk>div,.rcard,.tour){
+  background:var(--glass);border:1px solid var(--glass-bd);
+  box-shadow:var(--glass-sh),inset 0 1px 0 var(--hl);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)
+}
+html[data-theme] :is(#app,#auth,dialog) :is(.card,.acard2){border-radius:24px}
+html[data-theme] :is(#app,#auth,dialog) :is(.cb2,.chip,.ggl,.gpick button,.sbar2 button,.dbtn,.grp){
+  background:var(--glass-hi);border:1px solid var(--glass-bd);box-shadow:0 4px 14px rgba(58,92,165,.08)
+}
+html[data-theme="dark"] :is(#app,#auth,dialog) :is(.cb2,.chip,.ggl,.gpick button,.sbar2 button,.dbtn,.grp){box-shadow:0 4px 14px rgba(0,0,0,.25)}
+html[data-theme] :is(#app,#auth,dialog) .grp{border-radius:18px}
+html[data-theme] :is(#app,#auth,dialog) :is(.mi .c,.bbar,.grb,.cd2,.gms i,.gi,.sic,.inp,.sw){background:var(--glass-lo)}
+html[data-theme] :is(#app,#auth,dialog) .cd2.has{background:var(--acc-soft)}
+html[data-theme] :is(#app,#auth,dialog) .gms i.on{background:var(--acc-soft)}
+html[data-theme] :is(#app,#auth,dialog) .chip.on,
+html[data-theme] :is(#app,#auth,dialog) .gpick button.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+html[data-theme] :is(#app,#auth,dialog) :is(.mi,.cb2,.ann p,.ins){color:var(--ink)}
+html[data-theme] :is(#app,#auth,dialog) .mi .c{color:var(--acc)}
+html[data-theme] :is(#app,#auth,dialog) .dbtn{color:var(--red)}
+
+/* inputs */
+html[data-theme] :is(#app,#auth,dialog) .inp{border:1px solid var(--glass-bd);background:var(--glass-lo)}
+html[data-theme] :is(#app,#auth,dialog) .inp:focus-within{background:var(--glass-hi);border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft);color:var(--acc)}
+
+/* rows: the swipe layer must not reveal the delete button through the glass */
+html[data-theme] #app .fg{background:transparent}
+html[data-theme] #app .del{opacity:0;transition:opacity .2s}
+html[data-theme] #app .item.open .del,html[data-theme] #app .item:has(.fg.drag) .del{opacity:1}
+
+/* rings and sliders */
+html[data-theme] :is(#app,#auth,dialog) :is(.rng,.gring){background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--trk) 0)}
+html[data-theme] :is(#app,#auth,dialog) :is(.rng span,.gring span){background:var(--glass-hi);box-shadow:inset 0 0 0 1px var(--glass-bd)}
+html[data-theme] :is(#app,#auth,dialog) :is(.seg i,.sg i,.sg2 i,.sgm button.on){background:var(--glass-hi);box-shadow:0 3px 10px rgba(58,92,165,.18),inset 0 0 0 1px var(--glass-bd)}
+html[data-theme] :is(#app,#auth,dialog) :is(.seg,.sg,.sg2,.sgm){background:var(--glass-lo);box-shadow:inset 0 0 0 1px var(--glass-bd)}
+html[data-theme] :is(#app,#auth,dialog) :is(.sw)::after{background:var(--knob)}
+
+/* month bar */
+html[data-theme] #app .month{background:var(--glass);border:1px solid var(--glass-bd);border-radius:16px;box-shadow:var(--glass-sh);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+
+/* ---- accent buttons ---- */
+html[data-theme] :is(#app,#auth,dialog) :is(.abtn,.gplus,.bfab,.shutter,.sw.on,.bub.u,#sts){
+  background:var(--acc-g);color:#fff;box-shadow:0 10px 26px var(--acc-sh),inset 0 1px 0 rgba(255,255,255,.4)
+}
+html[data-theme] :is(#app,#auth,dialog) .abtn.danger{background:var(--red)}
+html[data-theme] :is(#app,#auth,dialog) .shutter{box-shadow:0 0 0 5px var(--glass-hi),0 0 0 7px var(--acc)}
+html[data-theme] :is(#app,#auth,dialog) .sw.on{box-shadow:none}
+html[data-theme] :is(#app,#auth,dialog) .gbtn{background:var(--glass-hi);border:1px solid var(--glass-bd);color:var(--acc)}
+html[data-theme] .pf .pav::after{border-color:var(--glass-hi)}
+
+/* hero balance card: tinted glass instead of solid navy */
+html[data-theme] #app .dk{
+  background:linear-gradient(140deg,rgba(8,84,240,.94),rgba(52,86,244,.86) 55%,rgba(122,78,244,.8));
+  border:1px solid rgba(255,255,255,.38);
+  box-shadow:0 18px 44px rgba(10,90,255,.3),inset 0 1px 0 rgba(255,255,255,.45);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)
+}
+html[data-theme="dark"] #app .dk{background:linear-gradient(140deg,rgba(12,76,220,.86),rgba(62,66,226,.74) 55%,rgba(138,56,196,.66))}
+html[data-theme] #app .dk::before{content:"";position:absolute;inset:0 0 auto;height:55%;background:linear-gradient(180deg,rgba(255,255,255,.24),transparent);pointer-events:none}
+
+/* ---- navigation ---- */
+html[data-theme] #app .nav{background:transparent;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+html[data-theme] #app .nav.s{background:var(--glass-hi);border-color:var(--glass-bd)}
+html[data-theme] :is(#app,#auth,dialog) .bnav{
+  background:var(--glass-hi);border:1px solid var(--glass-bd);box-shadow:var(--glass-sh),inset 0 1px 0 var(--hl);
+  -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)
+}
+html[data-theme] :is(#app,#auth,dialog) .bnav button:not(.on):not(.bfab){color:var(--ink2)}
+html[data-theme] :is(#app,#auth,dialog) .bnav button.on{background:var(--acc-soft);color:var(--acc)}
+html[data-theme] :is(#app,#auth,dialog) .bnav .bfab{color:#fff}
+html[data-theme] #app .snv{color:var(--ink2)}
+html[data-theme] #app .snv.on{color:var(--acc);background:var(--acc-soft)}
+
+/* assistant orb */
+html[data-theme] .orb{background:radial-gradient(circle at 30% 25%,#9fd0ff,var(--acc) 62%,#3a46e8);box-shadow:0 10px 28px var(--acc-sh),0 0 0 1px rgba(255,255,255,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+
+/* ---- sheets, toast ---- */
+html[data-theme] dialog{
+  background:var(--sheet);color:var(--ink);border:1px solid var(--glass-bd);
+  box-shadow:0 30px 80px rgba(20,40,100,.35);
+  -webkit-backdrop-filter:blur(34px) saturate(170%);backdrop-filter:blur(34px) saturate(170%)
+}
+html[data-theme] dialog::backdrop{background:rgba(16,32,80,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-theme] #toast{background:var(--sheet);color:var(--ink);border:1px solid var(--glass-bd);box-shadow:var(--glass-sh);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+
+/* ---- desktop: floating glass rail ---- */
+@media(min-width:1024px){
+  html[data-theme] #app .side{
+    left:14px;top:14px;bottom:14px;border-radius:30px;background:var(--glass);border:1px solid var(--glass-bd);
+    box-shadow:var(--glass-sh),inset 0 1px 0 var(--hl);
+    -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%)
+  }
+  html[data-theme] #app .wrap{margin-left:108px}
+}
+
+/* ---- tinted scrollbars ---- */
+html[data-theme] :is(#app,dialog){scrollbar-color:var(--glass-bd) transparent}
+
+/* respect users who disable translucency */
+@media (prefers-reduced-transparency:reduce){
+  html[data-theme] :is(#app,#auth,dialog) :is(.card,.gc,.acard2,.bnav,.side,.nav){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--sheet)}
+}
+@media (prefers-reduced-motion:reduce){body:has(#app:not([hidden]))::after,body:has(#auth:not([hidden]))::after{animation:none}}
