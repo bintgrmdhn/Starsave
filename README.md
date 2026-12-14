@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" alt="Starsave" width="120"></p>
+
 # Starsave
 
 Aplikasi pencatat keuangan pribadi (web). Semua data tersimpan di browser (localStorage), tanpa server.
@@ -41,3 +43,9 @@ Dua hal di bawah dulu memakai kemampuan khusus claude.ai dan tidak ada di hostin
 2. OCR struk dan STARC lewat server (API AI dengan kunci di server, jangan di browser).
 3. Harga otomatis untuk aset (emas, saham, kripto).
 4. PWA (manifest + service worker) agar bisa dipasang di HP dan jalan offline.
+
+## Tampilan
+- Tema Cloud Glass (terang dan gelap): `glass.css`
+- Motion layer: `motion.js`, `fx.js`, `fx.css`
+- Foto profil custom: `avatar.js`
+- Logo dan brand mark: `logo.png`, `brand.css`

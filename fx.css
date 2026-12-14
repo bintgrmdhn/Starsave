@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Motion v2. Light that behaves like glass: spotlight, lens, sweep, glow.
+   Needs glass.css tokens. All JS-driven bits are disabled for reduced motion.
+   ========================================================================== */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+html[data-theme="light"]{--spot:rgba(255,255,255,.62)}
+html[data-theme="dark"]{--spot:rgba(130,165,255,.17)}
+
+/* 1. pointer spotlight on glass */
+html[data-theme] :is(#app,#auth,dialog) :is(.card,.gc,.acard2,.rcard,.rk>div){
+  background-image:radial-gradient(340px circle at var(--mx,-500px) var(--my,-500px),var(--spot),transparent 62%)
+}
+html[data-theme] #app .dk{
+  background-image:radial-gradient(380px circle at var(--mx,-500px) var(--my,-500px),rgba(255,255,255,.3),transparent 60%),
+    linear-gradient(140deg,rgba(8,84,240,.94),rgba(52,86,244,.86) 55%,rgba(122,78,244,.8))
+}
+html[data-theme="dark"] #app .dk{
+  background-image:radial-gradient(380px circle at var(--mx,-500px) var(--my,-500px),rgba(255,255,255,.22),transparent 60%),
+    linear-gradient(140deg,rgba(12,76,220,.86),rgba(62,66,226,.74) 55%,rgba(138,56,196,.66))
+}
+
+/* 2. balance card leans toward the pointer */
+@media (hover:hover) and (pointer:fine){
+  #app .hcol{perspective:1400px}
+  html[data-theme] #app .hcol .dk{
+    transform:rotateX(calc(var(--ty,0)*-4deg)) rotateY(calc(var(--tx,0)*5deg));
+    transition:transform .55s cubic-bezier(.22,1,.36,1)
+  }
+}
+
+/* 3. the aurora follows the pointer and drifts to a new spot on every tab */
+body:has(#app:not([hidden]))::after,body:has(#auth:not([hidden]))::after{
+  translate:calc(var(--ax,0%) + var(--px,0)*-1.6%) calc(var(--ay,0%) + var(--py,0)*-1.6%);
+  transition:translate 1.6s cubic-bezier(.22,1,.36,1)
+}
+
+/* 4. glass lens: the active pill slides from the previous tab and squishes on the way */
+html[data-theme] #app :is(.bnav button,.snv){position:relative}
+html[data-theme] #app :is(.bnav button,.snv) :is(.ic,.lbl){position:relative;z-index:1}
+html[data-theme] #app :is(.bnav button.on,.snv.on){background:transparent}
+html[data-theme] #app :is(.bnav button.on,.snv.on)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:0;pointer-events:none;
+  background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--glass-bd)
+}
+html[data-theme] #app :is(.bnav button.on,.snv.on)[style*="--d"]::before{animation:lens .6s cubic-bezier(.34,1.3,.64,1) both}
+@keyframes lens{
+  0%{transform:translate(var(--dx,0px),var(--dy,0px)) scale(.96)}
+  50%{transform:translate(calc(var(--dx,0px)*.3),calc(var(--dy,0px)*.3)) scale(1.22,.9)}
+  100%{transform:none}
+}
+
+/* 5. numbers glow when they change: green when it is good news, rose when not */
+.dkg b{width:fit-content}
+.dk .pgood{animation:glowG 1.1s ease-out}
+.dk .pbad{animation:glowR 1.1s ease-out}
+@keyframes glowG{0%{transform:scale(1)}25%{transform:scale(1.06);text-shadow:0 0 22px rgba(120,255,175,.95)}100%{transform:scale(1);text-shadow:0 0 0 transparent}}
+@keyframes glowR{0%{transform:scale(1)}25%{transform:scale(1.06);text-shadow:0 0 22px rgba(255,130,160,.95)}100%{transform:scale(1);text-shadow:0 0 0 transparent}}
+
+/* 6. rings sweep from zero, then follow the value smoothly */
+.rng,.gring{transition:--p 1.3s cubic-bezier(.22,1,.36,1)}
+
+/* 7. press: a pool of light spreads from the touch point */
+html[data-theme] :is(#app,dialog) :is(.abtn,.gplus,.gbtn,.sr){position:relative;overflow:hidden}
+.rip{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:currentColor;opacity:.24;pointer-events:none;transform:scale(0);animation:rip .7s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rip{to{transform:scale(var(--rs,30));opacity:0}}
+
+/* 8. sheets: contents settle in one after another */
+dialog[open] .body>*:nth-child(-n+7){animation:kidIn .5s cubic-bezier(.32,.72,0,1) both}
+dialog[open] .body>*:nth-child(1){animation-delay:.1s}
+dialog[open] .body>*:nth-child(2){animation-delay:.15s}
+dialog[open] .body>*:nth-child(3){animation-delay:.2s}
+dialog[open] .body>*:nth-child(4){animation-delay:.25s}
+dialog[open] .body>*:nth-child(5){animation-delay:.3s}
+dialog[open] .body>*:nth-child(n+6){animation-delay:.34s}
+
+/* 9. small things that are alive */
+.cd2.tod{animation:todPulse 3.2s ease-in-out infinite}
+@keyframes todPulse{0%,100%{box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 0 transparent}50%{box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 5px var(--acc-soft,rgba(10,114,255,.13))}}
+.empty i{animation:bob 3.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#toast{transition:opacity .35s,transform .55s cubic-bezier(.34,1.45,.64,1)}
+
+@media (prefers-reduced-motion:reduce){
+  .cd2.tod,.empty i,.dk .pgood,.dk .pbad{animation:none}
+  html[data-theme] #app .hcol .dk{transform:none}
+}
+
+/* ---- desktop rail: no expanding on hover, a floating label instead ---- */
+@media(min-width:1024px){
+  html[data-theme] #app .side:hover:not(.hold){width:76px;transition-delay:0s;box-shadow:var(--glass-sh),inset 0 1px 0 var(--hl)}
+  html[data-theme] #app .side:hover:not(.hold) :is(.snv,.suser,.abtn){width:48px}
+  html[data-theme] #app .side:hover:not(.hold) .lbl{max-width:0;opacity:0;margin-left:0;transform:translateX(-8px)}
+  html[data-theme] #app .side:hover:not(.hold)+.sscrim{opacity:0}
+}
+#sidetip{
+  position:fixed;z-index:40;pointer-events:none;padding:8px 14px;border-radius:14px;font-size:13px;font-weight:600;white-space:nowrap;
+  color:var(--ink);background:var(--glass-hi);border:1px solid var(--glass-bd);box-shadow:var(--glass-sh);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  opacity:0;transform:translate(-8px,-50%) scale(.95);
+  transition:opacity .16s ease,transform .24s cubic-bezier(.34,1.4,.64,1)
+}
+#sidetip.on{opacity:1;transform:translate(0,-50%) scale(1)}
+@media(max-width:1023px){#sidetip{display:none}}
+@media (prefers-reduced-motion:reduce){#sidetip{transition:none}}
