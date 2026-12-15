@@ -9,6 +9,7 @@
   }
   function showTip(b){
     if(!window.matchMedia("(min-width:1024px)").matches)return;
+    var sd=document.getElementById("side");if(sd&&sd.classList.contains("open"))return;
     var t=tipText(b);if(!t)return;
     b.removeAttribute("title");
     tip.textContent=t;var r=b.getBoundingClientRect();
@@ -20,6 +21,22 @@
   document.addEventListener("focusin",function(e){var b=e.target.closest&&e.target.closest(TSEL);if(b&&e.target.matches(":focus-visible"))showTip(b)});
   document.addEventListener("focusout",hideTip);
   window.addEventListener("scroll",hideTip,{passive:true});
+
+  /* ---- the logo at the top of the rail expands / collapses it; the choice is remembered ---- */
+  var side=document.getElementById("side"),brand=side&&side.querySelector(".sbrand");
+  if(brand){
+    brand.setAttribute("role","button");brand.setAttribute("tabindex","0");
+    var KEY="starsave:rail";
+    function setOpen(o,save){
+      side.classList.toggle("open",o);brand.setAttribute("aria-expanded",String(o));
+      brand.setAttribute("aria-label",o?"Ciutkan menu":"Lebarkan menu");hideTip();
+      if(save)try{localStorage.setItem(KEY,o?"1":"0")}catch(e){}
+    }
+    var saved=false;try{saved=localStorage.getItem(KEY)==="1"}catch(e){}
+    setOpen(saved,false);
+    brand.addEventListener("click",function(){setOpen(!side.classList.contains("open"),true)});
+    brand.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();brand.click()}});
+  }
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
   var fine=window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches;
   if(reduce)return;

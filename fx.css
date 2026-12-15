@@ -87,10 +87,10 @@ dialog[open] .body>*:nth-child(n+6){animation-delay:.34s}
 
 /* ---- desktop rail: no expanding on hover, a floating label instead ---- */
 @media(min-width:1024px){
-  html[data-theme] #app .side:hover:not(.hold){width:76px;transition-delay:0s;box-shadow:var(--glass-sh),inset 0 1px 0 var(--hl)}
-  html[data-theme] #app .side:hover:not(.hold) :is(.snv,.suser,.abtn){width:48px}
-  html[data-theme] #app .side:hover:not(.hold) .lbl{max-width:0;opacity:0;margin-left:0;transform:translateX(-8px)}
-  html[data-theme] #app .side:hover:not(.hold)+.sscrim{opacity:0}
+  html[data-theme] #app .side:not(.open):hover:not(.hold){width:76px;transition-delay:0s;box-shadow:var(--glass-sh),inset 0 1px 0 var(--hl)}
+  html[data-theme] #app .side:not(.open):hover:not(.hold) :is(.snv,.suser,.abtn){width:48px}
+  html[data-theme] #app .side:not(.open):hover:not(.hold) .lbl{max-width:0;opacity:0;margin-left:0;transform:translateX(-8px)}
+  html[data-theme] #app .side:not(.open):hover:not(.hold)+.sscrim{opacity:0}
 }
 #sidetip{
   position:fixed;z-index:40;pointer-events:none;padding:8px 14px;border-radius:14px;font-size:13px;font-weight:600;white-space:nowrap;
@@ -108,3 +108,18 @@ dialog[open] .body>*:nth-child(n+6){animation-delay:.34s}
 @keyframes icBounce{0%{transform:scale(1)}30%{transform:scale(1.34)}55%{transform:scale(.88)}78%{transform:scale(1.1)}100%{transform:scale(1)}}
 @keyframes icBounceOn{0%{transform:scale(1.12)}30%{transform:scale(1.4)}55%{transform:scale(.94)}78%{transform:scale(1.18)}100%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.snv:hover .ic,.snv.on:hover .ic{animation:none}}
+
+/* ---- logo toggles the rail open/closed ---- */
+.sbrand{cursor:pointer;border-radius:16px;transition:background .2s}
+.sbrand:hover{background:var(--fill)}
+.sbrand:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sbrand .mk{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.side.open .sbrand .mk{transform:rotate(360deg)}
+@media(min-width:1024px){
+  html[data-theme] #app .side.open{width:250px}
+  html[data-theme] #app .side.open :is(.snv,.suser,.abtn){width:100%}
+  html[data-theme] #app .side.open .lbl{max-width:170px;opacity:1;margin-left:12px;transform:none}
+  html[data-theme] #app .side.open ~ .wrap{margin-left:284px}
+  html[data-theme] #app .side.open #sidetip{display:none}
+}
+@media (prefers-reduced-motion:reduce){.side.open .sbrand .mk{transform:none}}
