@@ -499,7 +499,7 @@ $("impf").onchange=async()=>{
   const D=/^\d{4}-\d{2}-\d{2}$/,rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const T=j.transaksi.filter(t=>t&&(t.type==="income"||t.type==="expense")&&Number(t.amount)>0&&D.test(t.date||"")&&typeof t.category==="string").map(t=>({id:String(t.id||rid()),type:t.type,amount:Math.round(Number(t.amount)),category:t.category.slice(0,40),date:t.date,note:String(t.note||"").slice(0,80)}));
   const B=(Array.isArray(j.budget)?j.budget:[]).filter(b=>b&&typeof b.category==="string"&&Number(b.limit)>0).map(b=>({id:String(b.id||rid()),category:b.category,limit:Math.round(Number(b.limit))}));
-  const G=(Array.isArray(j.goals)?j.goals:[]).filter(g=>g&&g.name&&Number(g.target)>0&&D.test(g.deadline||"")).map(g=>({id:String(g.id||rid()),name:String(g.name).slice(0,40),icon:GI.includes(g.icon)?g.icon:"target",target:Math.round(Number(g.target)),deadline:g.deadline,dep:(Array.isArray(g.dep)?g.dep:[]).filter(d=>d&&Number(d.a)>0&&D.test(d.d||"")).map(d=>({id:String(d.id||rid()),d:d.d,a:Math.round(Number(d.a))}))}));
+  const G=(Array.isArray(j.goals)?j.goals:[]).filter(g=>g&&g.name&&Number(g.target)>0&&(!g.deadline||D.test(g.deadline))).map(g=>({id:String(g.id||rid()),name:String(g.name).slice(0,40),icon:GI.includes(g.icon)?g.icon:"target",target:Math.round(Number(g.target)),deadline:g.deadline||"",dep:(Array.isArray(g.dep)?g.dep:[]).filter(d=>d&&Number(d.a)>0&&D.test(d.d||"")).map(d=>({id:String(d.id||rid()),d:d.d,a:Math.round(Number(d.a))}))}));
   const A=(Array.isArray(j.aset)?j.aset:[]).filter(a=>a&&a.name&&Number(a.value)>=0).map(a=>({id:String(a.id||rid()),name:String(a.name).slice(0,40),type:AT.some(t=>t[0]===a.type)?a.type:"Lainnya",value:Math.round(Number(a.value)),goal:a.goal||null,hist:(Array.isArray(a.hist)?a.hist:[]).filter(h=>h&&D.test(h.d||"")&&Number(h.v)>=0).map(h=>({d:h.d,v:Math.round(Number(h.v))}))}));
   if(!await askc("Impor cadangan?","Data saat ini diganti dengan isi file: "+T.length+" transaksi, "+B.length+" budget, "+G.length+" goals, "+A.length+" aset.","Impor",true))return;
   txs=T;buds=B;goals=G;assets=A;persist();wr(BK,buds);wr(GK,goals);wr(AK,assets);
@@ -781,7 +781,7 @@ $("sabort").onclick=()=>{if(sCtl)sCtl.abort();sState("intro")};
 let GREET="",goals=[],GK="starsave:goal:guest",gicon="target",gcur=null;
 const GI=["home","plane","car","book","heart","gift","phone","bank"],MS=[25,50,75,100];
 const gSaved=g=>(g.dep||[]).reduce((s,d)=>s+d.a,0)+assets.filter(a=>a.goal===g.id).reduce((s,a)=>s+a.value,0);
-const gDate=d=>new Date(d+"T00:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short",year:"numeric"});
+const gDate=d=>!d?"Tanpa tenggat":new Date(d+"T00:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short",year:"numeric"});
 const today=()=>now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 function arm(d,fn,label){
   if(d.classList.contains("arm")){fn();return}
@@ -789,7 +789,7 @@ function arm(d,fn,label){
   setTimeout(()=>{if(d.isConnected){d.classList.remove("arm");d.innerHTML=h}},3000);
 }
 function renderGoals(){
-  const L=[...goals].sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const L=[...goals].sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999"));
   $("gl").innerHTML=L.length?L.map((g,i)=>{
     const sv=gSaved(g),r=sv/g.target*100,pct=Math.min(100,Math.round(r)),n=(g.dep||[]).length,ln=assets.filter(a=>a.goal===g.id).length;
     return `<div class="gc" data-id="${g.id}" style="animation-delay:${Math.min(i,6)*60}ms"><span class="gi">${IA(g.icon)}</span><b class="gn">${esc(g.name)}</b><small class="gd">${I("cal")}${gDate(g.deadline)}</small><div class="gcm"><div class="gring" style="--p:${pct}"><span>${pct}%</span></div><div class="gam"><b>${rp(sv)}</b><small>dari ${rp(g.target)}</small></div></div><div class="gms">${MS.map(m=>`<i class="${r>=m?"on":""}">${r>=m?I("check"):""}${m}%</i>`).join("")}</div><div class="gft">${I("chart")}${[n?n+" setoran":"",ln?ln+" aset tertaut":""].filter(Boolean).join(" · ")||"Belum ada setoran"}</div></div>`}).join("")
@@ -798,7 +798,7 @@ function renderGoals(){
 function gpick(){$("gpick").innerHTML=GI.map(k=>`<button data-k="${k}" class="${gicon===k?"on":""}" aria-label="${k}">${IA(k)}</button>`).join("")}
 $("agoal").onclick=()=>{
   gicon="target";gpick();$("gnm").value="";$("gtg").value="";$("gerr").textContent="";
-  $("gdl").value=(now.getFullYear()+1)+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+  $("gdl").value="";
   $("gdlg").classList.remove("closing");$("gdlg").showModal();setTimeout(()=>$("gnm").focus({preventScroll:true}),350);
 };
 $("gpick").onclick=e=>{const b=e.target.closest("button");if(b){gicon=b.dataset.k;gpick();buzz(8)}};
@@ -808,8 +808,8 @@ $("gdlg").addEventListener("click",e=>{if(e.target===$("gdlg"))closeSheet($("gdl
 $("gsave").onclick=()=>{
   const name=$("gnm").value.trim(),target=Math.round(Number($("gtg").value)),dl=$("gdl").value;
   const f=m=>{const e=$("gerr");e.textContent=m;e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");buzz(30)};
-  if(!name)return f("Isi nama goal.");if(!(target>0))return f("Isi target lebih dari 0.");if(!dl)return f("Pilih tenggat.");
-  goals.push({id:Date.now().toString(36),name,icon:gicon,target,deadline:dl,dep:[]});
+  if(!name)return f("Isi nama goal.");if(!(target>0))return f("Isi target lebih dari 0.");
+  goals.push({id:Date.now().toString(36),name,icon:gicon,target,deadline:dl||"",dep:[]});
   wr(GK,goals);buzz(15);closeSheet($("gdlg"));renderGoals();
 };
 function renderDet(){
@@ -817,7 +817,7 @@ function renderDet(){
   const sv=gSaved(g),pct=Math.round(sv/g.target*100);
   const deps=[...(g.dep||[])].sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id));
   $("gdn").textContent=g.name;
-  $("gdb").innerHTML=`<div class="dsum"><b>${rp(sv)}</b><small>dari ${rp(g.target)} · ${pct}% · tenggat ${gDate(g.deadline)}</small></div>
+  $("gdb").innerHTML=`<div class="dsum"><b>${rp(sv)}</b><small>dari ${rp(g.target)} · ${pct}%${g.deadline?" · tenggat "+gDate(g.deadline):""}</small></div>
   <div class="grp">${MS.map(m=>{const t=Math.round(g.target*m/100);return `<div class="msr"><span>${m}% · ${rp(t)}</span>${sv>=t?'<span class="ok">'+I("check")+'Tercapai</span>':'<small style="color:var(--sec)">sisa '+rp(t-sv)+'</small>'}</div>`}).join("")}</div>
   <div class="grp"><div class="fr"><span>Setor (Rp)</span><input id="dpa" type="number" inputmode="numeric" min="1" placeholder="0"></div></div>
   <button class="abtn" id="dpb">Tambah Setoran</button><div class="aerr" id="derr"></div>
@@ -1011,7 +1011,7 @@ Object.assign(EN,{
 "Transaksi Baru":"New Transaction","Ubah Transaksi":"Edit Transaction","Tanggal":"Date","Catatan":"Note","Opsional":"Optional","Hapus Transaksi":"Delete Transaction",
 "Yakin? Ketuk lagi untuk menghapus":"Sure? Tap again to delete","Isi jumlah lebih dari 0.":"Enter an amount above 0.","Pilih tanggal.":"Pick a date.","Pilih kategori.":"Pick a category.","Isi total lebih dari 0.":"Enter a total above 0.",
 "Mimpi besar, mulai dari recehan.":"Big dreams start small.","Belum ada goal.":"No goals yet.","Ketuk + untuk membuat mimpi pertamamu.":"Tap + to create your first dream.",
-"Goal Baru":"New Goal","Nama":"Name","Tenggat":"Deadline","Contoh: Dana liburan":"E.g. Vacation fund","Isi nama goal.":"Enter a goal name.","Isi target lebih dari 0.":"Enter a target above 0.","Pilih tenggat.":"Pick a deadline.",
+"Goal Baru":"New Goal","Nama":"Name","Tenggat":"Deadline","Tenggat (opsional)":"Deadline (optional)","Tanpa tenggat":"No deadline","Contoh: Dana liburan":"E.g. Vacation fund","Isi nama goal.":"Enter a goal name.","Isi target lebih dari 0.":"Enter a target above 0.","Pilih tenggat.":"Pick a deadline.",
 "Tutup":"Close","Setor (Rp)":"Deposit (Rp)","Tambah Setoran":"Add Deposit","Riwayat setoran":"Deposit history","Belum ada setoran.":"No deposits yet.","Belum ada setoran":"No deposits yet",
 "Hapus Goal":"Delete Goal","Yakin hapus goal? Ketuk lagi":"Sure? Tap again to delete","Tercapai":"Reached","Goal tercapai! Selamat!":"Goal reached! Congratulations!","Isi jumlah setoran lebih dari 0.":"Enter a deposit above 0.",
 "TOTAL ASET":"TOTAL ASSETS","Belum ada aset":"No assets yet","Belum ada aset.":"No assets yet.","Ketuk + untuk mencatat tabungan, investasi, emas, dan lainnya.":"Tap + to record savings, investments, gold, and more.",
