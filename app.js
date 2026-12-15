@@ -1,4 +1,4 @@
-const CATS={expense:[["Makanan","food","#ff9f0a"],["Transportasi","bus","#0a84ff"],["Belanja","bag","#ff375f"],["Tagihan","receipt","#5e5ce6"],["Hiburan","film","#bf5af2"],["Kesehatan","heart","#30d158"],["Lainnya","box","#8e8e93"]],income:[["Gaji","cash","#30d158"],["Bonus","gift","#64d2ff"],["Lainnya","box","#8e8e93"]]};
+const CATS={expense:[["Makanan","food","#ff9f0a"],["Transportasi","bus","#14b8a6"],["Belanja","bag","#ff375f"],["Tagihan","receipt","#5e5ce6"],["Hiburan","film","#bf5af2"],["Kesehatan","heart","#30d158"],["Lainnya","box","#8e8e93"]],income:[["Gaji","cash","#30d158"],["Bonus","gift","#64d2ff"],["Lainnya","box","#8e8e93"]]};
 let KEY="starsave:tx:guest";
 const $=id=>document.getElementById(id);
 const I=k=>`<svg class="ic"><use href="#i-${k}"/></svg>`;
@@ -124,7 +124,7 @@ function grp(list,inc){
   $("pgtxt").textContent="Hari "+day+" dari "+dim;
   let need=0,want=0;list.filter(t=>t.type==="expense").forEach(t=>NEED.includes(t.category)?need+=t.amount:want+=t.amount);
   const save=goals.flatMap(g=>g.dep||[]).filter(d=>d.d.startsWith(pre)).reduce((s,d)=>s+d.a,0);
-  const rows=[["KEBUTUHAN",need,inc*.5,"#7b8cf0",0],["KEINGINAN",want,inc*.3,"#ff9f0a",0],["TABUNGAN",save,inc*.2,"#30d158",1]];
+  const rows=[["KEBUTUHAN",need,inc*.5,"#c26bdb",0],["KEINGINAN",want,inc*.3,"#ff9f0a",0],["TABUNGAN",save,inc*.2,"#30d158",1]];
   $("pgb").innerHTML=rows.map(([n,v,al,col,sv])=>{
     const p=al>0?v/al*100:0,sh=Math.round(p);
     const st=sv?(v===0?"Belum nabung nih?":p>=100?"Target tercapai":"Terus semangat"):al<=0?"Belum ada pemasukan":p>100?"Melebihi porsi":p>=80?"Hati-hati":"Masih aman";
@@ -630,7 +630,7 @@ function rpt(){
   $("rpb").innerHTML=!inR.length?'<div class="card"><div class="empty"><i>'+I("chart")+'</i>Belum ada transaksi di periode ini.</div></div>':
   `<p class="rper">${label}</p>
   <div class="rk"><div><small>Pemasukan</small><b class="up">${rp(inc)}</b></div><div><small>Pengeluaran</small><b>${rp(exp)}</b>${dp!==null?`<em>${dp>0?"▲":"▼"} ${Math.abs(dp)}% vs periode lalu</em>`:""}</div><div><small>${net<0?"Defisit":"Surplus"}</small><b class="${net<0?"dn":"up"}">${net<0?"−":""}${rp(Math.abs(net))}</b></div><div><small>Tingkat tabungan</small><b>${rate===null?"-":rate+"%"}</b>${rpN>1&&exp>0?`<em>Rata-rata keluar ${rp(Math.round(exp/rpN))}/bln</em>`:""}</div></div>
-  <div class="rcard"><h3>${rpN===1?"Arus uang per minggu":"Arus uang per bulan"}</h3><div class="ch2">${bars.map(b=>`<div class="cb3" data-t="${b.l}: Masuk ${rp(b.inc)} · Keluar ${rp(b.exp)}"><div class="cbs"><i data-h="${h(b.inc)}" style="background:#7b8cf0"></i><i data-h="${h(b.exp)}" style="background:#040d3c"></i></div><small>${b.l}</small></div>`).join("")}</div><div class="lgd"><span><b style="background:#7b8cf0"></b>Pemasukan</span><span><b style="background:#040d3c"></b>Pengeluaran</span></div></div>
+  <div class="rcard"><h3>${rpN===1?"Arus uang per minggu":"Arus uang per bulan"}</h3><div class="ch2">${bars.map(b=>`<div class="cb3" data-t="${b.l}: Masuk ${rp(b.inc)} · Keluar ${rp(b.exp)}"><div class="cbs"><i data-h="${h(b.inc)}" style="background:#c26bdb"></i><i data-h="${h(b.exp)}" style="background:#040d3c"></i></div><small>${b.l}</small></div>`).join("")}</div><div class="lgd"><span><b style="background:#c26bdb"></b>Pemasukan</span><span><b style="background:#040d3c"></b>Pengeluaran</span></div></div>
   ${cats.length?`<div class="rcard"><h3>Pengeluaran per kategori</h3>${cats.map(([n,v])=>{const m=meta("expense",n);return `<div class="cat"><div class="t"><span class="ico" style="background:${m[2]}26;color:${m[2]}">${IA(m[1])}</span><span>${esc(n)} · ${Math.round(v/exp*100)}%</span><span>${rp(v)}</span></div><div class="bar"><i data-w="${Math.round(v/exp*100)}" style="background:${m[2]}"></i></div></div>`}).join("")}</div>`:""}
   ${top.length?`<div class="rcard"><h3>Pengeluaran terbesar</h3>${top.map(t=>{const m=meta("expense",t.category),d=new Date(t.date+"T00:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short"});return `<div class="rc"><span class="ico" style="background:${m[2]}26;color:${m[2]}">${IA(m[1])}</span><div class="rci"><b>${esc(t.category)}</b><small>${d}${t.note?" · "+esc(t.note):""}</small></div><b>−${rp(t.amount)}</b></div>`}).join("")}</div>`:""}
   ${ins.length?`<div class="rcard"><h3>Catatan singkat</h3>${ins.map(x=>`<div class="ins">${I("check")}<span>${x}</span></div>`).join("")}</div>`:""}`;
@@ -641,7 +641,7 @@ $("rpb").onclick=e=>{const c=e.target.closest(".cb3");if(c)toast(c.dataset.t)};
 
 /* aset */
 let assets=[],AK="starsave:asset:guest",acur=null,atp="Bank";
-const AT=[["Bank","bank","#2b3fb8"],["Dompet","wallet","#0a84ff"],["Investasi","chart","#30d158"],["Emas","gold","#ff9f0a"],["Properti","home","#bf5af2"],["Kendaraan","car","#14b8a6"],["Lainnya","box","#8e8e93"]];
+const AT=[["Bank","bank","#b266d9"],["Dompet","wallet","#14b8a6"],["Investasi","chart","#30d158"],["Emas","gold","#ff9f0a"],["Properti","home","#bf5af2"],["Kendaraan","car","#8b5cf6"],["Lainnya","box","#8e8e93"]];
 const aMeta=n=>AT.find(t=>t[0]===n)||AT[AT.length-1];
 const aSave=()=>wr(AK,assets);
 function renderAssets(){
@@ -850,7 +850,7 @@ function bud(list){
   const sp={};list.filter(t=>t.type==="expense").forEach(t=>sp[t.category]=(sp[t.category]||0)+t.amount);
   $("bl").innerHTML=buds.length?buds.map((b,i)=>{
     const m=meta("expense",b.category),v=sp[b.category]||0,pct=Math.round(v/b.limit*100),over=v>b.limit;
-    const col=over?"#ff3b30":pct>=80?"#ff9f0a":"#7b8cf0";
+    const col=over?"#ff3b30":pct>=80?"#ff9f0a":"#c26bdb";
     return `<div class="bi" data-c="${esc(b.category)}" style="animation-delay:${Math.min(i,8)*50}ms"><span class="ico" style="background:${m[2]}26;color:${m[2]}">${IA(m[1])}</span><div class="bm"><div class="bt1"><b>${esc(b.category)}</b><span>${rp(v)}</span></div><div class="bbar"><i data-w="${Math.min(100,pct)}" style="background:${col}"></i></div><small class="${over?"over":""}">${over?"Melebihi "+rp(v-b.limit)+" · ":""}dari ${rp(b.limit)}</small></div><button class="bdel" data-c="${esc(b.category)}" aria-label="Hapus budget">${I("trash")}</button></div>`}).join("")
   :'<div class="empty" style="padding:28px 16px"><i>'+I("pie")+'</i>Belum ada budget.<br>Ketuk Tambah untuk membuatnya.</div>';
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".bbar i").forEach(i=>i.style.width=i.dataset.w+"%")));

@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Light theme, warm edition: translucent rose / peach / lilac, no blue.
+   Loaded last. Dark theme and the landing page are untouched.
+   ========================================================================== */
+html[data-theme="light"]{
+  --g-base:#f8eef5;--g-a:#c4a6ff;--g-b:#ffb286;--g-c:#ff9cc0;--g-d:#ffe1cf;
+  --glass-sh:0 10px 34px rgba(160,80,130,.16);--sheet:rgba(255,246,250,.84);
+  --ink:#2b1a33;--ink2:#7b6683;--sepc:rgba(130,60,100,.14);
+  --acc:#d63a72;--acc-g:linear-gradient(135deg,rgba(255,112,152,.92),rgba(255,150,112,.9));
+  --acc-sh:rgba(245,90,130,.34);--acc-soft:rgba(230,70,125,.13);--fresh:rgba(240,80,130,.16)
+}
+html[data-theme="light"] :is(#app,#auth){--mk-fg:#2b1a33}
+
+/* balance card: frosted blush glass instead of solid blue */
+html[data-theme="light"] #app .dk{
+  color:var(--ink);
+  background-image:radial-gradient(380px circle at var(--mx,-500px) var(--my,-500px),rgba(255,255,255,.55),transparent 60%),
+    linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,214,228,.5) 55%,rgba(255,226,206,.55));
+  border:1px solid var(--glass-bd);
+  box-shadow:0 18px 44px rgba(190,90,130,.2),inset 0 1px 0 rgba(255,255,255,.8)
+}
+html[data-theme="light"] #app .dk::before{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent)}
+html[data-theme="light"] #app .dk :is(.dkh,.dkc,.dkm,.dkg i,#eye,#eye2){color:var(--ink2)}
+html[data-theme="light"] #app .dk .dkh .ic{color:var(--acc)}
+html[data-theme="light"] #app .dk #inc{color:#1c8a5a}
+html[data-theme="light"] #app .dk #exp{color:var(--ink)}
+html[data-theme="light"] #app .dk .dkp{background:rgba(130,60,100,.12)}
+html[data-theme="light"] #app .dk .dkp i{background:var(--acc-g)}
+
+/* avatars and assistant orb */
+html[data-theme="light"] :is(.pav,.sav){background-color:#b94a9e;background-image:linear-gradient(145deg,#ff7aa0,#b266d9)}
+html[data-theme="light"] :is(.pav,.sav).has-img{background-color:transparent}
+html[data-theme="light"] .orb{background:radial-gradient(circle at 30% 25%,#ffd3e0,var(--acc) 62%,#b44fd0)}
+
+html[data-theme="light"] #app .dk .aleg{color:var(--ink2)}
+html[data-theme="light"] #rpb [style*="#040d3c"]{background:#ff8a5c!important}

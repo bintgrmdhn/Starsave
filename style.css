@@ -442,7 +442,7 @@ html[data-theme="dark"] :is(#app,dialog) :is(.bub.u,#sts,.sbt .go){background:#4
 @keyframes kidIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes navPop{0%{transform:scale(.7) translateY(4px)}55%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
 @keyframes fabRing{0%{transform:scale(1);opacity:.45}70%,100%{transform:scale(1.55);opacity:0}}
-@keyframes freshRow{0%{background:rgba(43,63,184,.16);transform:translateX(18px);opacity:0}35%{transform:none;opacity:1}100%{background:rgba(43,63,184,0)}}
+@keyframes freshRow{0%{background:var(--fresh,rgba(43,63,184,.16));transform:translateX(18px);opacity:0}35%{transform:none;opacity:1}100%{background:transparent}}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
 
 #landing:not([hidden]),#auth:not([hidden]),#app:not([hidden]){animation:scrIn .55s cubic-bezier(.32,.72,0,1) both}
