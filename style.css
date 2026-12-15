@@ -468,7 +468,7 @@ html[data-theme="dark"] :is(#app,dialog) :is(.bub.u,#sts,.sbt .go){background:#4
 button{transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s,background-color .25s,box-shadow .25s}
 @media (hover:hover){
   .sr:hover{background:var(--fill)}
-  .snv:hover .ic{transform:translateX(2px) scale(1.08)}
+  .snv:hover .ic{animation:icBounce .55s cubic-bezier(.34,1.56,.64,1)}.snv.on:hover .ic{animation:icBounceOn .55s cubic-bezier(.34,1.56,.64,1)}
   .chip:hover{transform:translateY(-2px)}
   .bnav button:not(.on):hover{transform:translateY(-2px)}
   .bnav .bfab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 28px rgba(43,63,184,.45)}
