@@ -213,7 +213,7 @@ Balas HANYA dengan satu objek JSON: {"reply":"teks balasan","actions":[]}
 Aksi yang boleh dimasukkan ke "actions" (kosongkan jika tidak perlu):
 {"type":"add_tx","tx_type":"expense atau income","amount":35000,"category":"salah satu kategori yang ada","date":"YYYY-MM-DD","note":"opsional"}
 {"type":"add_budget","category":"kategori pengeluaran","limit":1000000}
-{"type":"add_goal","name":"nama","target":5000000,"deadline":"YYYY-MM-DD"}
+{"type":"add_goal","name":"nama","target":5000000,"deadline":"YYYY-MM-DD atau kosong jika tidak ada"}
 {"type":"add_deposit","goal":"nama goal yang sudah ada","amount":100000}
 {"type":"add_asset","name":"nama","asset_type":"salah satu jenis_aset","value":1000000}
 {"type":"update_asset","name":"nama aset yang sudah ada","value":1200000}
@@ -229,7 +229,7 @@ function stClean(a){
     case"add_tx":{const t=a.tx_type==="income"?"income":"expense";if(!(n(a.amount)>0)||!CATS[t].some(c=>c[0]===a.category))return null;
       return {type:"add_tx",tx_type:t,amount:n(a.amount),category:a.category,date:D.test(a.date||"")?a.date:today(),note:String(a.note||"").slice(0,80)}}
     case"add_budget":return CATS.expense.some(c=>c[0]===a.category)&&n(a.limit)>0?{type:a.type,category:a.category,limit:n(a.limit)}:null;
-    case"add_goal":return a.name&&n(a.target)>0&&D.test(a.deadline||"")?{type:a.type,name:String(a.name).slice(0,40),target:n(a.target),deadline:a.deadline}:null;
+    case"add_goal":return a.name&&n(a.target)>0&&(!a.deadline||D.test(a.deadline))?{type:a.type,name:String(a.name).slice(0,40),target:n(a.target),deadline:a.deadline||""}:null;
     case"add_deposit":{const g=stGoal(a.goal);return g&&n(a.amount)>0?{type:a.type,goal:g.name,amount:n(a.amount)}:null}
     case"add_asset":return a.name&&n(a.value)>=0&&Number.isFinite(n(a.value))?{type:a.type,name:String(a.name).slice(0,40),asset_type:AT.some(t=>t[0]===a.asset_type)?a.asset_type:"Lainnya",value:n(a.value)}:null;
     case"update_asset":{const x=stAsset(a.name);return x&&n(a.value)>=0?{type:a.type,name:x.name,value:n(a.value)}:null}
@@ -244,7 +244,7 @@ function stDesc(a){
   switch(a.type){
     case"add_tx":return (a.tx_type==="income"?L2("Pemasukan","Income"):L2("Pengeluaran","Expense"))+" "+rp(a.amount)+" \u00b7 "+a.category+(a.note?" \u00b7 "+a.note:"")+" \u00b7 "+gDate(a.date);
     case"add_budget":return L2("Budget ","Budget ")+a.category+": "+rp(a.limit)+L2(" per bulan"," per month");
-    case"add_goal":return "Goal \u201c"+a.name+"\u201d: "+rp(a.target)+L2(" sampai "," by ")+gDate(a.deadline);
+    case"add_goal":return "Goal \u201c"+a.name+"\u201d: "+rp(a.target)+(a.deadline?L2(" sampai "," by ")+gDate(a.deadline):L2(" \u00b7 tanpa tenggat"," \u00b7 no deadline"));
     case"add_deposit":return L2("Setoran ","Deposit ")+rp(a.amount)+L2(" ke goal \u201c"," to goal \u201c")+a.goal+"\u201d";
     case"add_asset":return L2("Aset baru ","New asset ")+a.name+" ("+a.asset_type+"): "+rp(a.value);
     case"update_asset":return L2("Perbarui nilai ","Update value of ")+a.name+L2(" menjadi "," to ")+rp(a.value);
