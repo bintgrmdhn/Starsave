@@ -129,21 +129,50 @@ window.stSpeak=t=>speak(t);
 /* ---------- mikrofon: bahasa pilihan ---------- */
 window.stMicLang=()=>micCode()||(en()?"en-US":"id-ID");
 
+/* ---------- dropdown kustom (bukan select bawaan browser) ---------- */
+const CHEV='<svg class="vc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const OPEN=new Set();
+document.addEventListener("pointerdown",e=>{OPEN.forEach(s=>{if(!s.el.contains(e.target))s.close()})});
+function Sel(el,onpick){
+  el.classList.add("vsel");
+  el.innerHTML='<button type="button" class="vsb" aria-haspopup="listbox" aria-expanded="false"><span class="vt"></span>'+CHEV+'</button><ul class="vsl" role="listbox" tabindex="-1" hidden></ul>';
+  const b=el.querySelector(".vsb"),ul=el.querySelector(".vsl"),me={el};let opts=[],val="",hi=0;
+  const label=()=>{const o=opts.find(x=>x.v===val)||opts[0];b.querySelector(".vt").textContent=o?o.t:""};
+  const paint=()=>{
+    ul.innerHTML=opts.map((o,i)=>`<li role="option" data-i="${i}" aria-selected="${o.v===val}" class="${o.v===val?"sel":""}${i===hi?" hi":""}"><span>${esc(o.t)}</span>${o.s?`<small>${esc(o.s)}</small>`:""}</li>`).join("");
+    const h=ul.querySelector(".hi");if(h&&!ul.hidden)h.scrollIntoView({block:"nearest"});
+  };
+  me.close=()=>{ul.hidden=true;b.setAttribute("aria-expanded","false");el.classList.remove("open");OPEN.delete(me)};
+  const show=()=>{OPEN.forEach(s=>s!==me&&s.close());hi=Math.max(0,opts.findIndex(o=>o.v===val));ul.hidden=false;b.setAttribute("aria-expanded","true");el.classList.add("open");OPEN.add(me);paint();const h=ul.querySelector(".sel");if(h)ul.scrollTop=Math.max(0,h.offsetTop-ul.clientHeight/2+h.clientHeight/2)};
+  const pickAt=i=>{const o=opts[i];if(!o)return;val=o.v;label();me.close();onpick&&onpick(val)};
+  b.onclick=()=>ul.hidden?show():me.close();
+  ul.addEventListener("click",e=>{const li=e.target.closest("li");if(li)pickAt(+li.dataset.i)});
+  b.addEventListener("keydown",e=>{
+    if(ul.hidden){if(["ArrowDown","ArrowUp","Enter"," "].includes(e.key)){e.preventDefault();show()}return}
+    if(e.key==="ArrowDown"){e.preventDefault();hi=Math.min(opts.length-1,hi+1);paint()}
+    else if(e.key==="ArrowUp"){e.preventDefault();hi=Math.max(0,hi-1);paint()}
+    else if(e.key==="Enter"||e.key===" "){e.preventDefault();pickAt(hi)}
+    else if(e.key==="Escape"||e.key==="Tab"){if(e.key==="Escape"){e.preventDefault();e.stopPropagation()}me.close()}
+  });
+  me.set=(o,v)=>{opts=o;val=v;label();if(!ul.hidden)paint()};
+  me.val=()=>val;
+  return me;
+}
+
 /* ---------- panel ---------- */
 let panel,open=false;
 const GLOBE='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.300 6.300-3.900 9c-2.600-2.700-3.900-5.700-3.900-9S9.400 5.700 12 3z"/></svg>';
 function curCode(){return micCode()||(en()?"en-US":"id-ID")}
+let SL,SV;
 function fillLangs(){
-  const sel=document.getElementById("vl");if(!sel)return;
-  sel.innerHTML='<option value="">'+T("Ikuti bahasa aplikasi","Follow app language")+"</option>"+LANGS.map(l=>`<option value="${l[0]}">${l[1]} \u00b7 ${lname(l)}</option>`).join("");
-  sel.value=micCode();
+  if(!SL)return;
+  SL.set([{v:"",t:T("Ikuti bahasa aplikasi","Follow app language")}].concat(LANGS.map(l=>({v:l[0],t:l[1],s:lname(l)}))),micCode());
 }
 function fillVoices(){
-  const sv=document.getElementById("vv");if(!sv)return;
+  if(!SV)return;
   const b=base(curCode()),list=vFor(b),p=prefs()[b]||"";
-  sv.innerHTML='<option value="">'+T("Otomatis (terbaik)","Automatic (best)")+"</option>"+list.map(v=>`<option value="${v.voiceURI}">${v.name}</option>`).join("");
-  sv.value=list.some(v=>v.voiceURI===p)?p:"";
-  const note=document.getElementById("vn");
+  SV.set([{v:"",t:T("Otomatis (terbaik)","Automatic (best)")}].concat(list.map(v=>({v:v.voiceURI,t:v.name,s:v.lang}))),list.some(v=>v.voiceURI===p)?p:"");
+  const note=document.getElementById("vn");if(!note)return;
   if(!syn)note.textContent=T("Browser ini tidak mendukung suara.","This browser doesn\u2019t support speech."),note.className="warn";
   else if(!list.length)note.textContent=T("Perangkat belum punya suara untuk bahasa ini. Pasang lewat pengaturan suara perangkat.","This device has no voice for this language yet. Install one in your device\u2019s speech settings."),note.className="warn";
   else note.textContent=T(list.length+" suara tersedia di perangkat ini.",list.length+" voices on this device."),note.className="";
@@ -158,20 +187,21 @@ function build(){
   const bt=document.createElement("button");bt.id="stlang";bt.type="button";bt.setAttribute("aria-expanded","false");bt.setAttribute("aria-controls","stvp");
   mic.parentNode.insertBefore(bt,mic);
   panel=document.createElement("div");panel.id="stvp";panel.hidden=true;panel.setAttribute("data-notr","");
-  panel.innerHTML=`<label><span id="vl1"></span><select id="vl"></select><b></b></label><label><span id="vv1"></span><select id="vv"></select><b></b></label><label><span id="vr1"></span><input type="range" id="vr" min="0.6" max="1.4" step="0.05"><b id="vrv"></b></label><div class="vrow"><button type="button" id="vt"></button><small id="vn"></small></div>`;
+  panel.innerHTML=`<div class="vfd"><span id="vl1"></span><div id="vl"></div></div><div class="vfd"><span id="vv1"></span><div id="vv"></div></div><div class="vfd"><span id="vr1"></span><div class="vrg"><input type="range" id="vr" min="0.6" max="1.4" step="0.05" aria-labelledby="vr1"><b id="vrv"></b></div></div><div class="vrow"><button type="button" id="vt"></button><small id="vn"></small></div>`;
   const stin=document.querySelector("#stdlg .stin");stin.parentNode.insertBefore(panel,stin);
   const labels=()=>{
     document.getElementById("vl1").textContent=T("Bahasa","Language");document.getElementById("vv1").textContent=T("Suara","Voice");document.getElementById("vr1").textContent=T("Kecepatan","Speed");
     document.getElementById("vt").textContent=T("Coba suara","Test voice");
-    document.getElementById("vr").value=rate();document.getElementById("vrv").textContent=rate().toFixed(2)+"x";
+    const r=document.getElementById("vr");r.value=rate();paintRate();
     fillLangs();fillVoices();badge();
   };
+  SL=Sel(document.getElementById("vl"),v=>{LS("starsave:vlang",v);fillVoices();badge()});
+  SV=Sel(document.getElementById("vv"),v=>{const p=prefs(),b=base(curCode());if(v)p[b]=v;else delete p[b];LS("starsave:vprefs",JSON.stringify(p))});
+  const paintRate=()=>{const r=document.getElementById("vr");document.getElementById("vrv").textContent=(+r.value).toFixed(2)+"x";r.style.setProperty("--p",((r.value-r.min)/(r.max-r.min)*100)+"%")};
   bt.onclick=()=>{open=!open;panel.hidden=!open;bt.classList.toggle("on",open);bt.setAttribute("aria-expanded",String(open));if(open){labels();loadVoices();fillVoices()}};
-  panel.querySelector("#vl").onchange=e=>{LS("starsave:vlang",e.target.value);fillVoices();badge()};
-  panel.querySelector("#vv").onchange=e=>{const p=prefs(),b=base(curCode());if(e.target.value)p[b]=e.target.value;else delete p[b];LS("starsave:vprefs",JSON.stringify(p))};
-  panel.querySelector("#vr").oninput=e=>{LS("starsave:vrate",e.target.value);document.getElementById("vrv").textContent=(+e.target.value).toFixed(2)+"x"};
+  panel.querySelector("#vr").oninput=e=>{LS("starsave:vrate",e.target.value);paintRate()};
   panel.querySelector("#vt").onclick=()=>{const c=curCode(),l=LANGS.find(x=>x[0]===c)||byBase(base(c))||LANGS[0];speak(l[4],base(l[0]))};
-  document.getElementById("stdlg").addEventListener("close",()=>{open=false;panel.hidden=true;bt.classList.remove("on")});
+  document.getElementById("stdlg").addEventListener("close",()=>{open=false;panel.hidden=true;bt.classList.remove("on");OPEN.forEach(x=>x.close())});
   badge();
 }
 build();
