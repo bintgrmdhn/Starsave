@@ -350,7 +350,7 @@ async function stSend(text,voice){
 function stListen(){
   if(!SR)return toast(L2("Input suara tidak didukung di browser ini. Ketik saja ya.","Voice input isn\u2019t supported in this browser. Type instead."));
   if(stRec){stRec.stop();return}
-  const r=new SR();r.lang=lang==="en"?"en-US":"id-ID";r.interimResults=true;r.maxAlternatives=1;let fin="";
+  const r=new SR();r.lang=window.stMicLang?window.stMicLang():(lang==="en"?"en-US":"id-ID");r.interimResults=true;r.maxAlternatives=1;let fin="";
   r.onstart=()=>{$("stmic").classList.add("on");$("sti").placeholder=L2("Mendengarkan\u2026","Listening\u2026");buzz(10)};
   r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;$("sti").value=t;fin=t};
   r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")toast(L2("Izin mikrofon ditolak atau diblokir di tampilan ini. Ketik saja ya.","Microphone permission was denied or blocked in this view. Type instead."));else if(e.error!=="no-speech"&&e.error!=="aborted")toast(L2("Suara tidak bisa diproses. Coba lagi.","Couldn\u2019t process the audio. Try again."))};
